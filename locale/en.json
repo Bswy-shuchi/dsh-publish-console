@@ -1,0 +1,9 @@
+{
+  "meta": {
+    "title": "Publish console",
+    "description": "A Publish row in the DSH sidebar: check that the GitHub and npm accounts are ready, fill one form, and export the market entry, the PR body and an executable handoff prompt. Credentials never pass through the page."
+  },
+  "panel": "Publish",
+  "title": "Plugin publish console",
+  "intro": "Confirm the accounts first, then fill one form. Export four files and hand them to an Agent; credentials never pass through this page."
+}
