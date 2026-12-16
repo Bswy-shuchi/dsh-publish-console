@@ -1,0 +1,54 @@
+{
+  "name": "@bswy-shuchi/dsh-publish-console",
+  "version": "1.0.0",
+  "description": "Publish console for DSH plugins: an account-readiness gate, one filling Form, and four files the Agent can execute.",
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "client.js",
+    "cordis.patch.yml",
+    "DESIGN.md",
+    "icon.svg",
+    "index.js",
+    "package.json"
+  ],
+  "scripts": {
+    "test": "node tests/validate.test.mjs && node tests/discover.test.mjs && node tests/inspect.test.mjs && node tests/readme.test.mjs && node tests/credentials.test.mjs && node tests/accounts.test.mjs && node tests/execute.test.mjs && node tests/history.test.mjs && node tests/routes.test.mjs",
+    "sync-flow": "node scripts/sync-flow.mjs"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-sidebar",
+        "@deepseek-ai/dsh-client-ui-layout"
+      ]
+    }
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "keywords": [
+    "dsh-plugin"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/bswy-shuchi/dsh-publish-console.git"
+  },
+  "homepage": "https://github.com/bswy-shuchi/dsh-publish-console#readme",
+  "bugs": {
+    "url": "https://github.com/bswy-shuchi/dsh-publish-console/issues"
+  }
+}
