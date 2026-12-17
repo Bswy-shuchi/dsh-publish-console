@@ -37,21 +37,22 @@ token 等同密码：只在浏览器页面生成、只贴进发布页，不要�
 
 四、生成 GitHub Token（给发布插件用）
 
-推荐用 classic token，只勾 repo。
+推荐用 classic token，勾 repo，再勾 workflow。
 
 1. 登录 GitHub → 右上头像 → Settings → 左侧最下方 Developer settings。
 2. Personal access tokens → Tokens (classic) → Generate new token → Generate new token (classic)。
 3. Note：起个能认出来的名字，比如「发布插件临时令牌」。
 4. Expiration：选 7 days（临时钥匙，越短越好）。
-5. Select scopes：只勾 repo。
-   它下面的 5 个子项会自动勾上，不用取消。其它项（workflow、admin:org 等）全部不勾。
+5. Select scopes：勾 repo，再勾 workflow。
+   repo 下面的 5 个子项会自动勾上，不用取消。其它项（admin:org 等）都不用勾。
+   为什么还要 workflow：市场 PR 之前会先把 fork 的主分支和上游对齐，上游改过 .github/workflows 时，这一步需要 workflow 权限；没勾也能发布，但遇到这种情况要手动到 fork 页面点 Sync fork。
 6. 点 Generate token，立刻复制 ghp_ 开头的字符串。
    只显示这一次，关掉页面就再也看不到。
    如果没保存，只能删掉重新生成一个。
 
 为什么不用 Fine-grained token：发布插件要建新仓库、推文件、向市场仓库提 PR。Fine-grained 至少要开 Administration、Contents、Pull requests 三项读写，实测写入仓库仍可能报 403。classic 勾 repo 最稳。
 
-直达链接：https://github.com/settings/tokens/new?scopes=repo
+直达链接：https://github.com/settings/tokens/new?scopes=repo,workflow
 
 五、生成 npm Token（给发布插件用）
 
@@ -86,7 +87,8 @@ token 等同密码：只在浏览器页面生成、只贴进发布页，不要�
 
 八、速查
 
-GitHub token：Settings → Developer settings → Tokens (classic)；有效期 7 days；只勾 repo；不勾 workflow 等其它项；生成后复制 ghp_...
+GitHub token：Settings → Developer settings → Tokens (classic)；有效期 7 days；勾 repo 和 workflow；生成后复制 ghp_...
+GitHub 市场 PR 报 workflow scope：给 token 补勾 workflow 重新生成，或在 fork 页面点 Sync fork 后再发布。
 npm token：npmjs.com → Access Tokens → Granular Access Token；有效期 30 days（或 7 days）；Read and write (publish and stage)，选「@你的npm用户名」；勾 Bypass 2FA，IP 留空，Organizations 不授权；生成后复制 npm_...
 发布完：后台删除 + 页面点「删除并复核」。
 
