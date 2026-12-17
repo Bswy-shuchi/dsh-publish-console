@@ -35,7 +35,7 @@
 
 ## P2 GitHub 建仓与推送
 
-- 进入：P1 证据齐；用户给了 PAT（推荐 classic 只勾 `repo`；fine-grained 需 Contents write + Administration write + Pull requests write，但实测仍常 403），或用户选择自己执行。
+- 进入：P1 证据齐；用户给了 PAT（推荐 classic 勾 `repo` + `workflow`；`workflow` 用于市场 PR 前同步 fork 主分支，fine-grained 需 Contents write + Administration write + Pull requests write，但实测仍常 403），或用户选择自己执行。
 - 动作：`GET /user` 校验 token 归属与登录名；`POST /user/repos`（`auto_init` 留空）；**空仓库先 PUT 一个 README 造首 commit**，否则后续提交报 `409 Git Repository is empty`；用 blobs→tree→commit→ref 推全部文件；`PUT /repos/{o}/{r}/topics` 设 `dsh-plugin`。
 - 证据：仓库 URL、首 commit sha、tree sha、topics 实际值。
 - 卡点：`/user` 返回的登录名与用户声明的账号不一致，停，问清是谁的账号。
