@@ -50,11 +50,13 @@ DSH 左侧栏的「发布」页：从本机已有的插件里挑一个要发布�
 
 页内直发只读用户目录、不写：`package.json` 的改名与 `files` 收敛都在内存里做，仓库里落的是改好的版本；本地包一个字节都不动。
 
-再次发布同一个插件时：同名仓库会原地更新内容，并从仓库里删掉本地已经删除的旧文件；已存在的文件和 `package.json` 都带 sha 覆盖写入，不会再因为缺 sha 失败。npm 只有版本号比已发布的新才会发新版本——版本没改时会提示「已存在，跳过发布；要发新版本请先把版本号改大」，所以改完内容记得把版本号加一位。带作用域的包首次发布会明确按公开（public）提交（包内 `publishConfig.access` 也会写成 `public`）——不声明的话 npm 会把新作用域包当私有包，回复 402「You must sign up for private packages」。市场仓库的 fork 会先同步上游；如果已有指向同一分支的未合入 PR，会直接更新那个 PR 里的条目，不会再开第二个。
+再次发布同一个插件时：同名仓库会原地更新内容，并从仓库里删掉本地已经删除的旧文件；已存在的文件和 `package.json` 都带 sha 覆盖写入，不会再因为缺 sha 失败。npm 只有版本号比已发布的新才会发新版本——版本没改时会提示「已存在，跳过发布；要发新版本请先把版本号改大」，所以改完内容记得把版本号加一位。带作用域的包首次发布会明确按公开（public）提交（包内 `publishConfig.access` 也会写成 `public`）——不声明的话 npm 会把新作用域包当私有包，回复 402「You must sign up for private packages」。
+
+市场 PR：条目文件名用 GitHub 登录名的真实大小写（以 `/user` 返回为准，如 `Bswy-shuchi__<repo>.yml`），小写写入会和别人提交的正确文件撞成重复文件。每个插件单独一条分支 `market-<repo>`，不会把不同插件的条目塞进同一个 PR；再次发布只会复用指向本条分支的未合入 PR，fork 的 `main` 上别人开的 PR 不会被当成自己的。**PR 提交/更新成功 ≠ 市场已上架**：上游 `main` 里已经有该条目才算「已上架」，否则记录与进度里写「PR 待合并」，并给出 PR 链接；合并后重新刷新发布记录会自动变成「已上架」。提 PR 前会先把 fork 的 `main` 与上游同步（`merge-upstream`）；若上游改过 `.github/workflows` 而 token 没勾 `workflow`，这一步会失败并提示「给 token 补勾 workflow，或到 fork 页面点 Sync fork 后再发布」，不会拿着旧分支硬提一个含旧条目的 PR。历史记录里同名的多次发布只保留最新的一条，旧的失败记录不会盖住后来的成功。
 
 ## 临时 token 从哪来、交给谁、什么时候删
 
-- **GitHub**：完整步骤（含注册）见 [`assets/账号与Token指南.md`](assets/账号与Token指南.md)。简单版：Settings → Developer settings → Personal access tokens → *Tokens (classic)* → Generate new token (classic) → Expiration 7 days → 只勾 `repo`（不需要 `workflow` 等其它项）→ 复制 `ghp_…`。不建议用 fine-grained：建仓与推文件实测仍常报 403。贴进「凭据」区的 GitHub 输入框，登录名填 GitHub 用户名，先点「检查能否建仓」再点「保存凭据」。
+- **GitHub**：完整步骤（含注册）见 [`assets/账号与Token指南.md`](assets/账号与Token指南.md)。简单版：Settings → Developer settings → Personal access tokens → *Tokens (classic)* → Generate new token (classic) → Expiration 7 days → 勾 `repo` 和 `workflow`（`workflow` 只用于市场 PR 同步 fork 主分支；只勾 `repo` 也能发布，但遇到上游改过 `.github/workflows` 时需手动到 fork 页面点 Sync fork）→ 复制 `ghp_…`。不建议用 fine-grained：建仓与推文件实测仍常报 403。贴进「凭据」区的 GitHub 输入框，登录名填 GitHub 用户名，先点「检查能否建仓」再点「保存凭据」。
 - **npm**：npmjs.com → Access Tokens → Generate New Token → **Granular Access Token** → 勾 *Bypass two-factor authentication (2FA)* → *Read and write (publish and stage)* → *Only select packages and scopes* 选 `@你的npm用户名`（不要 All packages）→ Organizations 不授权 → 有效期 30 天（临时用 7 天也行）→ 复制 `npm_…`。贴进 npm 输入框，登录名填 npm 用户名。注意 2027-02-28 后 bypass-2FA 直接发布 token 全部失效，长期自动化改用 trusted publishing 或 staged publishing。
 - 两个 token 存在 `%DSH_PROFILE_DIR%\publish-console\credentials.json`（`0600`），页面只回末四位；「删除并复核」会删掉文件、再用旧值请求一次 `/user` 与 `/-/whoami`——返回 401 才算真删了。
 - 发布完（三处地址都打开确认过）就点「删除并复核」，不要留到 7 天过期。
@@ -136,14 +138,14 @@ npm 不能确定：公开搜索只反映「有没有公开包」。新注册、�
 
 ### 建 token 时最容易漏的一条：建仓权限
 
-发布第一步是 `POST /user/repos`。缺这个权限时 GitHub 只回一句 `Resource not accessible by personal access token`，看不出缺的是什么，所以推荐 **classic token 只勾 `repo` 大项**（一次覆盖建仓、推文件、fork 市场仓库和提 PR）：
+发布第一步是 `POST /user/repos`。缺这个权限时 GitHub 只回一句 `Resource not accessible by personal access token`，看不出缺的是什么，所以推荐 **classic token 勾 `repo` 和 `workflow`**（`repo` 覆盖建仓、推文件、fork 市场仓库和提 PR；`workflow` 用于市场 PR 前同步 fork 主分支）：
 
 | token 类型 | 要勾的权限 | 用途 |
 | --- | --- | --- |
 | Classic（推荐） | 勾整个 **repo** 大项 | 建仓库、推文件、开 PR、发 Release 全部 |
 | Fine-grained（不推荐） | Account permissions → Administration: Read and write + Repository permissions → Contents / Pull requests: Read and write | 实测仍常报 403，改用 classic |
 
-步骤（Classic）：Settings → Developer settings → Personal access tokens → *Tokens (classic)* → Generate new token (classic) → Expiration 7 days → 只勾 `repo` → 生成 → 复制 `ghp_…`。完整图解见 [`assets/账号与Token指南.md`](assets/账号与Token指南.md)。
+步骤（Classic）：Settings → Developer settings → Personal access tokens → *Tokens (classic)* → Generate new token (classic) → Expiration 7 days → 勾 `repo` + `workflow` → 生成 → 复制 `ghp_…`。完整图解见 [`assets/账号与Token指南.md`](assets/账号与Token指南.md)。
 
 **填完先点「检查能否建仓」再保存**。这个按钮会做一次真实的权限探测：`GET /user` 拿登录名，再用**空 body** 的 `POST /user/repos`——GitHub 对空 body 的合法请求回 422（建仓权限有），无权限回 403。它不会创建任何仓库，测试与真实 token 都适用（注入点 `hooks.checkToken.github`）。
 
